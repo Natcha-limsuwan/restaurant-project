@@ -1,0 +1,3 @@
+package ku.restaurant.service;
+import ku.restaurant.repository.*; import org.springframework.stereotype.Service; import org.springframework.security.core.userdetails.*;
+@Service public class CustomUserDetailsService implements UserDetailsService {private final UserRepository repo;public CustomUserDetailsService(UserRepository repo){this.repo=repo;} public UserDetails loadUserByUsername(String username){var u=repo.findByUsername(username).orElseThrow(()->new UsernameNotFoundException("Invalid credentials"));return User.withUsername(u.username).password(u.password).authorities(u.role).build();}}

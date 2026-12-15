@@ -1,0 +1,13 @@
+**/.env
+**/.env.local
+**/target/
+**/node_modules/
+**/dist/
+**/log/
+**/*.p12
+**/*.pem
+**/*.key
+**/*.jks
+**/.idea/
+**/.DS_Store
+**/*.log
