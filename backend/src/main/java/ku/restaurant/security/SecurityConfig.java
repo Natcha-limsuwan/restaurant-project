@@ -81,10 +81,16 @@ public class SecurityConfig {
                 JwtCookieAuthFilter.class
         );
 
-        // Login Rate Limiting Filter (NEW)
+        // Login Rate Limiting Filter
         h.addFilterBefore(
                 new LoginRateLimitFilter(),
                 CsrfOriginFilter.class
+        );
+
+        // Backend API Rate Limiting Filter (NEW)
+        h.addFilterAfter(
+                new ApiRateLimitFilter(),
+                JwtCookieAuthFilter.class
         );
 
         return h.build();
@@ -95,19 +101,12 @@ public class SecurityConfig {
 
         CorsConfiguration c = new CorsConfiguration();
 
-        c.setAllowedOrigins(
-                List.of("https://localhost:3001")
-        );
-
+        c.setAllowedOrigins(List.of("https://localhost:3001"));
         c.setAllowCredentials(true);
-
-        c.setAllowedHeaders(
-                List.of("Content-Type", "Authorization")
-        );
-
-        c.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
-        );
+        c.setAllowedHeaders(List.of("Content-Type", "Authorization"));
+        c.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "DELETE", "OPTIONS"
+        ));
 
         UrlBasedCorsConfigurationSource s =
                 new UrlBasedCorsConfigurationSource();
