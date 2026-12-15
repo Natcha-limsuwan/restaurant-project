@@ -1,83 +1,35 @@
-# Restaurant Management System — Secure Web Application
+# Restaurant Application — Security Labs 1–9
 
-## 1. Project Overview
+## Project Overview
 
-The Restaurant Management System is a secure web application
-that allows authenticated users to view and search restaurant
-information. Administrators can create, update and delete
-restaurant records.
+A restaurant management web application developed for Software Development Security Labs 1–9.
 
-The project implements security features from Security Labs
-1–9, selected OWASP ASVS requirements, OWASP Top 10
-mitigations and four advanced security features.
+Authenticated users can view and search restaurant information. Administrators can create, update and delete restaurant records.
 
-## 2. Technology Stack
+## Technology Stack
 
-| Component | Technology |
-|---|---|
-| Frontend | React, Vite |
-| Backend | Java 21, Spring Boot, Maven |
-| Database | PostgreSQL, H2 (test) |
-| Authentication | Password authentication, JWT, Google OIDC |
-| Authorization | Role-Based Access Control (RBAC) |
-| Password Hashing | Argon2id |
-| Data Encryption | AES-GCM |
-| Secure Communication | HTTPS |
-| SAST | Semgrep |
-| DAST | OWASP ZAP |
-
-## 3. Functional Features
-
-- User registration
-- Username and password authentication
-- Google Sign-In
-- View restaurant records
-- Search restaurants by ID, name and location
-- Pagination and sorting
-- Create, update and delete restaurants (ADMIN only)
-- View authenticated account information
-- Logout
-
-### User Roles
-
-| Operation | USER | ADMIN |
-|---|---|---|
-| View restaurants | Yes | Yes |
-| Search restaurants | Yes | Yes |
-| Create restaurants | No | Yes |
-| Update restaurants | No | Yes |
-| Delete restaurants | No | Yes |
-
-## 4. Installation and Setup
-
-### 4.1 Prerequisites
-
-Install the following software:
-
-- Java 21 or compatible JDK
+- Java 21
+- Spring Boot
 - Maven
-- Node.js 22
-- Docker Desktop
-- mkcert
+- PostgreSQL (development)
+- H2 (test)
+- React and Vite
+- JWT Authentication
+- Google Identity Services
 
-On macOS:
+## Setup (macOS)
+
+### 1. Prerequisites
+
+Install Java 21, Maven, Node.js 22, Docker Desktop and mkcert.
 
 ```bash
 brew install maven mkcert nss
 ```
 
-Start Docker Desktop before continuing.
+Start Docker Desktop before running the application.
 
-### 4.2 Clone the Repository
-
-```bash
-git clone https://github.com/Natcha-limsuwan/restaurant-project.git
-cd restaurant-project
-```
-
-Access to the private repository is required.
-
-### 4.3 Start PostgreSQL
+### 2. Start PostgreSQL
 
 ```bash
 docker run --name postgres_restaurant \
@@ -89,21 +41,20 @@ docker run --name postgres_restaurant \
 
 Replace `your_local_password` with your own database password.
 
-If the container already exists, start it using:
+If the container already exists:
 
 ```bash
 docker start postgres_restaurant
 ```
 
-### 4.4 Configure Backend Environment Variables
+### 3. Configure Backend
 
 ```bash
 cd backend
 cp .env.example .env
 ```
 
-Configure the database credentials in `.env` to match
-the PostgreSQL container.
+Configure the database credentials in `.env` to match the PostgreSQL container.
 
 Generate two different secret keys:
 
@@ -112,18 +63,14 @@ openssl rand -base64 32
 openssl rand -base64 32
 ```
 
-Use the generated values for:
+Set the generated values for:
 
 - JWT_SECRET
 - DB_SECRET
 
-Keep DB_SECRET stable to preserve access to encrypted data.
+Keep DB_SECRET stable across restarts to preserve access to encrypted data.
 
-Never commit the actual `.env` file or secret keys.
-
-### 4.5 Configure HTTPS
-
-From the backend directory:
+### 4. Configure HTTPS
 
 ```bash
 mkcert -install
@@ -131,10 +78,9 @@ mkcert -pkcs12 localhost
 mv localhost.p12 keystore.p12
 ```
 
-The local development keystore uses the default
-password `changeit`.
+The default local development keystore password is `changeit`.
 
-### 4.6 Start Backend
+### 5. Run Backend
 
 ```bash
 mvn spring-boot:run
@@ -144,7 +90,7 @@ Backend URL:
 
 https://localhost:8443
 
-Alternatively, run with the H2 test profile:
+Alternatively, use the H2 test profile:
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=test
@@ -152,7 +98,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=test
 
 The required keys and HTTPS certificate must still be configured.
 
-### 4.7 Start Frontend
+### 6. Run Frontend
 
 Open another terminal from the project root:
 
@@ -170,25 +116,24 @@ Registration URL:
 
 https://localhost:3001/register
 
-### 4.8 Register a User
+### 7. Register a User
 
 Registration requirements:
 
+- Name: English letters only, maximum 100 characters
 - Username: 4–100 characters
 - Password: 8–128 characters
-- Name: English letters only, maximum 100 characters
 
-New accounts receive ROLE_USER by default.
+New users receive ROLE_USER by default.
 
-### 4.9 Create a Test Administrator
+### 8. Create an Administrator
 
 Register a local account named `boss` first.
 
 Open PostgreSQL:
 
 ```bash
-docker exec -it postgres_restaurant \
-  psql -U manager -d postgres
+docker exec -it postgres_restaurant psql -U manager -d postgres
 ```
 
 Run:
@@ -205,229 +150,233 @@ Exit PostgreSQL:
 \q
 ```
 
-Log out and log in again to use the administrator account.
+Log out and log in again.
 
 This operation is intended for local development and testing.
 
-### 4.10 Configure Google Sign-In
+### 9. Configure Google Sign-In
 
 1. Create a Web OAuth client in Google Cloud.
 2. Configure the OAuth consent screen.
-3. Use Internal audience if required by the KU organization.
-4. Add the following authorized JavaScript origin:
-
-   https://localhost:3001
-
-5. Configure GOOGLE_CLIENT_ID in backend/.env.
-6. Configure VITE_GOOGLE_CLIENT_ID in frontend/.env.
+3. Set the audience to Internal if required by the KU organization.
+4. Add https://localhost:3001 as an authorized JavaScript origin.
+5. Set GOOGLE_CLIENT_ID in backend/.env.
+6. Set VITE_GOOGLE_CLIENT_ID in frontend/.env.
 7. Restart both backend and frontend.
 
-The application verifies Google ID tokens on the backend.
-A Google client secret is not required for this ID-token flow.
+The backend verifies Google ID tokens and issues a local JWT authentication cookie.
 
-## 5. Implemented Security Features
+No Google client secret is required for this ID-token flow.
 
-| Security Feature | Implementation |
-|---|---|
-| Password Authentication | Argon2id password hashing |
-| Social SSO | Google ID token verification |
-| Authorization | Backend RBAC |
-| Account Access Control | Authentication-based account lookup |
-| Input Validation | DTO validation |
-| SQL Injection Protection | Spring Data JPA repository methods |
-| Sort Injection Protection | Explicit sort field allowlist |
-| Environment Variables | External credentials and secret keys |
-| CORS | Explicit allowed frontend origin |
-| CSRF Protection | SameSite cookies and Origin validation |
-| Error Handling | GlobalExceptionHandler |
-| Security Logging | Authentication, authorization and validation events |
-| Data Encryption | AES-GCM encryption of user names |
-| HTTPS | Local TLS certificates |
-| Secure Cookies | HttpOnly, Secure, SameSite=Strict, __Host-token |
-| HTTP Security Headers | Spring Security and Vite headers |
-| Pagination | Bounded page size and validated page index |
-| JWT Management | Signature verification and token invalidation |
+## Functional Features
 
-## 6. Advanced Security Features
+- User registration
+- Username and password login
+- Google Sign-In
+- View restaurant records
+- Search restaurants by ID, name and location
+- Pagination and sorting
+- Create, update and delete restaurants
+- Logout
 
-### 6.1 Login Rate Limiting
+### User Roles
 
-- Maximum five password login attempts per IP address.
-- Fixed window of 60 seconds.
-- Excessive attempts return HTTP 429.
-- Requests are allowed again after the window resets.
-
-Implementation: LoginRateLimitFilter.java
-
-### 6.2 Backend API Rate Limiting
-
-- Maximum 100 authenticated restaurant API requests
-  per user within a 60-second fixed window.
-- Excessive requests return HTTP 429.
-
-Implementation: ApiRateLimitFilter.java
-
-### 6.3 Login Idle Timeout
-
-- Sessions expire after 15 minutes of inactivity.
-- Activity timestamps are maintained on the backend.
-- Inactive sessions require reauthentication.
-
-Implementation: JwtUtil.java
-
-### 6.4 JWT Expiration and Management
-
-- JWT expiration is configured to one hour.
-- JWT signatures and expiration are verified.
-- Tokens are invalidated on logout.
-- Reusing an invalidated token returns HTTP 401.
-
-Implementation: JwtUtil.java
-
-## 7. Security Testing
-
-### 7.1 Manual Security Testing Results
-
-| Test | Observed Result | Status |
+| Operation | ROLE_USER | ROLE_ADMIN |
 |---|---|---|
-| Password login | Successful authentication | PASS |
-| Invalid password | HTTP 401 | PASS |
-| Google login | Successful authentication | PASS |
-| Unauthorized restaurant creation | HTTP 403 | PASS |
-| Invalid restaurant rating | HTTP 400 | PASS |
-| SQL injection search test | HTTP 404 | PASS |
-| Invalid sort field | HTTP 400 | PASS |
-| Unapproved CORS origin | HTTP 403 | PASS |
-| Login rate limiting | Attempts 6–7 returned HTTP 429 | PASS |
-| API rate limiting | Requests 101–105 returned HTTP 429 | PASS |
-| Idle timeout | Inactive session rejected | PASS |
-| JWT expiration | ExpiredJwtException and HTTP 401 | PASS |
-| Token replay after logout | HTTP 401 | PASS |
-| Account parameter manipulation | Returned authenticated identity only | PASS |
-| Security logging | Six event categories verified | PASS |
-| Sensitive data in logs | No matches for selected secret patterns | PASS |
-| HTTP security headers | Headers inspected in browser | PASS |
+| View restaurants | Yes | Yes |
+| Search restaurants | Yes | Yes |
+| Create restaurants | No | Yes |
+| Update restaurants | No | Yes |
+| Delete restaurants | No | Yes |
 
-The idle timeout and JWT expiration tests used temporary
-shorter timeout values. Normal configuration was restored
-after testing.
+## Lab Coverage
 
-These results apply only to the tested scenarios.
+### Lab 1 — REST API
 
-### 7.2 SAST — Semgrep
+- Restaurant CRUD operations
+- Search by ID, name and location
+- JPA entities and repositories
 
-Final scan results:
+### Lab 2 — Authentication
 
-| Metric | Result |
+- UUID identifiers
+- Data Transfer Objects (DTOs)
+- Argon2id password hashing
+- JWT authentication
+- JWT signature and expiration verification
+- JWT authentication filter
+
+### Lab 3 — Authorization
+
+- Role-Based Access Control (RBAC)
+- ROLE_USER for reading restaurant records
+- ROLE_ADMIN for managing restaurant records
+- PostgreSQL and H2 database profiles
+
+### Lab 4 — Input Validation and Error Handling
+
+- Backend DTO validation
+- Restaurant rating validation
+- Username and password validation
+- Centralized exception handling
+- Appropriate HTTP error responses
+- Duplicate username handling with EntityExistsException
+
+### Lab 5 — Logging
+
+- Successful and unsuccessful authentication events
+- Roles of authenticated users
+- Authorization failures
+- Input validation failures
+- Unexpected application errors
+- Logout events
+
+Passwords and authentication tokens are not intentionally written to application logs.
+
+### Lab 6 — Pagination
+
+- Zero-based page index
+- Configurable page size
+- Maximum page size of 100
+- Validated pagination parameters
+- Explicit sorting field allowlist
+
+### Lab 7 — Database Encryption
+
+- Application-level AES-GCM encryption of user names
+- Random initialization vectors
+- Database encryption key configured through environment variables
+- Argon2id password hashing
+
+Database-wide Transparent Data Encryption (TDE) is not enabled.
+
+### Lab 8 — Frontend Security
+
+- React frontend
+- HTTPS communication
+- Explicit CORS origin configuration
+- Credentialed requests
+- Secure authentication cookie
+- HttpOnly
+- Secure
+- SameSite=Strict
+- __Host-token cookie
+- Origin validation for CSRF protection
+- Authenticated account information endpoint
+- Logout with server-side token invalidation
+- HTTP security headers
+
+### Lab 9 — Google Authentication
+
+- Google Identity Services
+- Backend Google ID token verification
+- Google account identification using verified subject
+- Local JWT authentication cookie
+- Default ROLE_USER assignment
+
+## Additional Exception Handling and Logging
+
+### JwtUtil
+
+JWT parsing and validation exceptions are propagated instead of being silently ignored.
+
+### JwtAuthFilter
+
+Authentication exceptions are delegated through HandlerExceptionResolver to centralized exception handling.
+
+The security context is cleared when authentication fails.
+
+### GlobalExceptionHandler
+
+Handles authentication, authorization, validation and application exceptions using appropriate HTTP status codes.
+
+### Authorization Logging
+
+Successful password and Google authentication events include the authenticated user's roles.
+
+Authorization failures are also logged.
+
+### Duplicate Username Handling
+
+UserService throws EntityExistsException when an existing username is detected.
+
+GlobalExceptionHandler handles the exception and returns HTTP 400.
+
+## Manual Verification Checklist
+
+| Test | Expected Result |
 |---|---|
-| Files scanned | 36 |
-| Rules executed | 74 |
-| Findings | 0 |
-| Errors | 0 |
+| Invalid registration input | HTTP 400 |
+| Duplicate username | HTTP 400 |
+| Valid registration | HTTP 200 |
+| Invalid password | HTTP 401 |
+| Valid login | Authentication cookie issued |
+| Authenticated account information | Username and roles returned |
+| USER reads restaurants | HTTP 200 |
+| USER creates, updates or deletes restaurants | HTTP 403 |
+| ADMIN manages restaurants | Successful response |
+| Missing restaurant | HTTP 404 |
+| Invalid restaurant rating | HTTP 400 |
+| Invalid page size | HTTP 400 |
+| Invalid sort field | HTTP 400 |
+| Unapproved CORS origin | Request rejected |
+| Invalid or expired JWT | HTTP 401 |
+| Token replay after logout | HTTP 401 |
+| Valid Google login | Authentication cookie issued |
+| Invalid Google credential | Authentication rejected |
 
-Report:
+Inspect the PostgreSQL user_info table to verify that user names are encrypted and passwords are hashed.
 
-[Final Semgrep Report](reports/semgrep-final-report.json)
+Inspect backend/log/restaurant-api.log to verify authentication events, user roles and authorization failures.
 
-### 7.3 DAST — OWASP ZAP
+The application has been run locally and selected security features have been manually tested during development. The checklist describes expected results and does not claim that every test has been executed against the current version.
 
-| Scan | PASS | WARN | FAIL |
-|---|---:|---:|---:|
-| Frontend before header improvements | 57 | 11 | 0 |
-| Frontend after header improvements | 61 | 7 | 0 |
-| Backend final baseline | 67 | 1 | 0 |
-
-Reports:
-
-- [Frontend Initial Report](reports/zap-frontend-report.html)
-- [Frontend Improved Report](reports/zap-frontend-after-report.html)
-- [Backend Final Report](reports/zap-backend-final-report.html)
-
-The backend warning concerns non-storable content.
-The backend baseline scan was unauthenticated and
-protected endpoints returned HTTP 401.
-
-ZAP baseline scans are passive and do not establish
-comprehensive security coverage.
-
-## 8. Security Documentation
-
-- [Threat Modeling](docs/threat-modeling.md)
-- [Security Design Principles](docs/security-design-principles.md)
-- [OWASP ASVS and Top 10 Mapping](docs/owasp-mapping.md)
-
-The threat model contains 20 identified threats,
-risk priorities and a mitigation implementation checklist.
-
-## 9. Project Structure
+## Project Structure
 
 ```text
 restaurant-project/
 ├── backend/
+│   ├── src/
+│   ├── pom.xml
+│   └── .env.example
 ├── frontend/
-├── docs/
-│   ├── threat-modeling.md
-│   ├── security-design-principles.md
-│   └── owasp-mapping.md
-├── reports/
-│   ├── Semgrep reports
-│   └── OWASP ZAP reports
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
 ├── .gitignore
 └── README.md
 ```
 
-## 10. Security Limitations
+## Security Design and Limitations
 
-- Rate limiting and token management use in-memory storage.
+- Authentication returns a secure cookie instead of exposing JWT in the response body.
+- Both cookie-based and bearer-token authentication are supported.
+- For cookie-authenticated unsafe requests in Postman, include Origin: https://localhost:3001.
+- Authenticated but unauthorized requests return HTTP 403.
+- JWT exceptions are delegated to centralized exception handling.
+- Origin validation and SameSite cookies provide CSRF protection.
+- User names are encrypted using AES-GCM with random initialization vectors.
+- Google accounts are identified using verified Google subjects.
+- Automatic linking to existing local email accounts is not supported.
+- JWT expiration is configured to one hour.
+- Token management uses in-memory storage.
 - Restarting the backend invalidates existing sessions.
-- Distributed rate limiting is not implemented.
-- Multi-factor authentication is not implemented.
-- Compromised password checking is not implemented.
-- Database-wide Transparent Data Encryption is not enabled.
-- Only selected sensitive database fields are encrypted.
-- Comprehensive Content Security Policy is not implemented.
-- Comprehensive authenticated DAST is not performed.
-- Complete object-level authorization testing is not verified.
-- Centralized security alerting is not implemented.
-- Frontend security headers are configured for the Vite
-  development server.
+- Frontend security headers are configured for the Vite development server.
 - Production deployment security has not been verified.
-- Full automated integration test coverage is not established.
+- Full automated integration test coverage has not been established.
 
-Restaurant records are shared application data rather than
-individually owned resources.
+## Secret Management
 
-The project implements selected OWASP ASVS controls but
-does not claim full ASVS compliance.
-
-Zero SAST findings and zero DAST failures do not guarantee
-that the application is free from vulnerabilities.
-
-## 11. Secret Management
-
-Do not commit:
+Do not commit sensitive files or credentials:
 
 - .env files
-- Database credentials
-- JWT signing secrets
+- Database passwords
+- JWT signing keys
 - Database encryption keys
-- Private keys and local TLS keystores
+- Private keys
+- TLS keystores
 - Application logs
 - Authentication tokens
 
-Use local environment configuration and keep sensitive
-information outside version control.
+Sensitive configuration must be provided through local environment variables.
 
-## 12. References
-
-- OWASP ASVS:
-  https://owasp.org/www-project-application-security-verification-standard/
-
-- OWASP Top 10:
-  https://owasp.org/Top10/2025/
-
-- Semgrep:
-  https://semgrep.dev/
-
-- OWASP ZAP:
-  https://www.zaproxy.org/
